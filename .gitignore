@@ -1,0 +1,15 @@
+dist/
+private/
+inputs/
+outputs/
+__pycache__/
+.venv/
+.env
+.env.*
+.DS_Store
+*.xlsx
+*.csv
+*.mp4
+*.zip
+studio-profile.json
+Wrapped-data.json
