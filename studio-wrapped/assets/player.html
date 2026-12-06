@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{TITLE}}</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#16121b;color:#fff1d9;font:16px system-ui}main{height:100svh;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center}canvas{width:100%;height:100%;object-fit:contain}nav{display:flex;gap:10px;align-items:center;padding:6px}button,input{accent-color:#ff8948}button{background:#332a3d;color:inherit;border:1px solid #8b7996;border-radius:6px;padding:5px 12px}</style>
+<main><canvas aria-label="Wrapped preview" role="img"></canvas><nav><button id="play">Pause</button><input type="range" id="seek" min="0" step="0.02" aria-label="Playback position"><button id="sound" hidden>Sound on</button><button id="full">Full screen</button></nav></main>
+<script>
+const cards={{CARDS}},canvas=document.querySelector("canvas"),g=canvas.getContext("2d"),play=document.querySelector("#play"),seek=document.querySelector("#seek");
+const track="{{SOUNDTRACK}}",sound=document.querySelector("#sound");let audio=null,muted=true;
+if(track){audio=new Audio(track);audio.loop=true;sound.hidden=false;}
+function syncAudio(t){if(!audio || muted || paused){if(audio)audio.pause();return;}
+ const begin=()=>{if(muted||paused)return;audio.currentTime=time(performance.now())%audio.duration;audio.play().catch(()=>{muted=true;sound.textContent="Sound on";});};
+ if(Number.isFinite(audio.duration)&&audio.duration>0)begin();else audio.addEventListener("loadedmetadata",begin,{once:true});
+}
+sound.onclick=()=>{muted=!muted;sound.textContent=muted?"Sound on":"Sound off";syncAudio(time(performance.now()));};
+const starts=[];let total=0;for(const c of cards){starts.push(total);total+=c.duration;}
+seek.max=total-.015;let paused=matchMedia("(prefers-reduced-motion: reduce)").matches,offset=0,anchor=performance.now(),active=-1,raf=0;
+const images=cards.map(c=>{const i=new Image();i.src=c.src;return i;});
+function time(now){return (offset+(paused?0:(now-anchor)/1000))%total;}
+function draw(t){
+ let n=starts.length-1;while(n>0&&starts[n]>t)n--;
+ const w=canvas.width,h=canvas.height,q=Math.min(1,(t-starts[n])*24/10);
+ if(n>0&&q<1){
+  g.drawImage(images[n-1],0,0);g.save();g.beginPath();g.moveTo(0,0);
+  for(let j=0;j<=20;j++){const x=w*(1.16*(1-(1-q)**2)-.075+(j%2?.023:-.023)+.042*(j/20-.5));g.lineTo(x,h*j/20);}
+  g.lineTo(0,h);g.closePath();g.clip();g.drawImage(images[n],0,0);g.restore();
+ }else g.drawImage(images[n],0,0);
+ if(n!==active){if(n===0&&active>=0)syncAudio(t);active=n;canvas.setAttribute("aria-label",cards[n].alt);}seek.value=t;
+}
+function tick(now){draw(time(now));if(!paused)raf=requestAnimationFrame(tick);}
+play.onclick=()=>{const now=performance.now();offset=time(now);anchor=now;paused=!paused;play.textContent=paused?"Play":"Pause";cancelAnimationFrame(raf);syncAudio(offset);tick(now);};
+seek.oninput=()=>{offset=Number(seek.value);anchor=performance.now();syncAudio(offset);draw(offset);};
+document.querySelector("#full").onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else canvas.requestFullscreen();};
+Promise.all(images.map(i=>i.decode())).then(()=>{canvas.width=images[0].width;canvas.height=images[0].height;anchor=performance.now();play.textContent=paused?"Play":"Pause";tick(anchor);});
+</script></html>
