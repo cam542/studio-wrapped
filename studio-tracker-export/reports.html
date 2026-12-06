@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Studio benchmark reports</title>
+<style>body{max-width:42rem;margin:7vh auto;padding:1rem;font:17px/1.5 system-ui;color:#231921}button,input,select{font:inherit;padding:.4em}label{display:block;margin:.6em 0}#progress{white-space:pre-wrap}button{margin:.2em}#wrapped{background:#a83714;color:white}</style>
+<h1>Studio benchmark reports</h1>
+<p>Wrapped totals include benchmark results, PR reports and the final Marathon Month standings. The full export also includes daily Marathon Month snapshots.</p>
+<button id="wrapped" disabled>Export Wrapped totals</button><button id="year" disabled>Export full year</button><button id="stop" disabled>Stop and save</button>
+<details><summary>Check one date or adjust export options</summary>
+<label>Benchmark date <select id="day"></select></label><button id="check" disabled>Check this date</button>
+<label><input type="checkbox" id="reuse"> Cache completed reports on this device and reuse them</label>
+<label>Studio name as shown on PR reports (optional) <input id="name"></label>
+<label>Studio time zone for optional roster matching <input id="zone" placeholder="IANA time zone"></label>
+<label>Prepared studio roster (optional) <input type="file" id="roster" accept=".json"></label>
+</details><p id="progress" role="status" aria-live="polite"></p>
+<script src="native.js"></script><script src="archive.js"></script><script src="history.js"></script><script src="reports.js"></script></html>
