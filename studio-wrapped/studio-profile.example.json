@@ -1,0 +1,12 @@
+{
+  "studio_name": "",
+  "studio_number": "",
+  "timezone": "",
+  "from": "",
+  "through": "",
+  "coach_aliases": {},
+  "recognition_exclusions": [],
+  "recognition_labels": {},
+  "visit_location_labels": [],
+  "show_exact_studio_attendance_volume": false
+}
